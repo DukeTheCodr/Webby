@@ -197,11 +197,104 @@
       opacity: .25;
     }
 
+    .climb-branch {
+      position: absolute;
+      z-index: 0;
+      height: 13px;
+      border: 1px solid rgba(194, 154, 104, .55);
+      border-radius: 999px;
+      background: linear-gradient(#8d6842, #543d2b);
+      box-shadow: 0 5px 9px rgba(0, 0, 0, .35);
+      transform-origin: left center;
+    }
+
+    .climb-branch::before, .climb-branch::after {
+      position: absolute;
+      width: 18px;
+      height: 9px;
+      border-radius: 100% 0 100% 0;
+      background: #5da36d;
+      content: "";
+    }
+
+    .climb-branch::before { top: -10px; left: 32%; transform: rotate(-25deg); }
+    .climb-branch::after { right: 20%; bottom: -7px; transform: rotate(145deg); }
+    .branch-left { bottom: 102px; left: -18px; width: 205px; transform: rotate(-19deg); }
+    .branch-middle { bottom: 156px; left: 94px; width: 157px; transform: rotate(17deg); }
+    .branch-low { bottom: 43px; left: 42px; width: 158px; transform: rotate(-12deg); }
+
+    .spider-house {
+      position: absolute;
+      right: 17px;
+      bottom: 19px;
+      z-index: 1;
+      width: 132px;
+      height: 100px;
+      filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .35));
+      transition: filter .3s ease;
+    }
+
+    .spider-house.is-occupied { filter: drop-shadow(0 0 12px var(--webby-primary)); }
+
+    .house-roof {
+      position: absolute;
+      top: 0;
+      left: 4px;
+      width: 124px;
+      height: 48px;
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      background: linear-gradient(145deg, #c98551, #70452f);
+    }
+
+    .house-body {
+      position: absolute;
+      right: 14px;
+      bottom: 0;
+      left: 14px;
+      height: 62px;
+      border: 2px solid #b77c50;
+      background: linear-gradient(110deg, #63442f, #382d25);
+    }
+
+    .house-door {
+      position: absolute;
+      right: 27px;
+      bottom: 0;
+      width: 28px;
+      height: 42px;
+      border: 2px solid #a87b53;
+      border-bottom: 0;
+      border-radius: 15px 15px 0 0;
+      background: #17231d;
+    }
+
+    .house-window {
+      position: absolute;
+      top: 13px;
+      left: 15px;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #d5ad72;
+      border-radius: 50%;
+      background: rgba(131, 242, 166, .35);
+    }
+
+    .house-label {
+      position: absolute;
+      right: 4px;
+      bottom: 5px;
+      left: 4px;
+      color: #e4c69b;
+      font: 8px var(--mono);
+      letter-spacing: .1em;
+      text-align: center;
+    }
+
     .pet {
       position: absolute;
       top: 50%;
       left: 50%;
-      z-index: 1;
+      z-index: 2;
       width: 170px;
       overflow: visible;
       filter: drop-shadow(0 0 22px var(--webby-glow));
@@ -221,7 +314,7 @@
 
     .speech {
       position: absolute;
-      z-index: 2;
+      z-index: 3;
       top: 26px;
       right: 0;
       max-width: 165px;
@@ -542,6 +635,17 @@
         </div>
         <div class="pet-stage" id="pet-stage" role="region" aria-label="Webby's enclosure">
           <div class="speech" id="speech" aria-live="polite">Ready to spin into a new day?</div>
+          <div class="climb-branch branch-left" aria-hidden="true"></div>
+          <div class="climb-branch branch-middle" aria-hidden="true"></div>
+          <div class="climb-branch branch-low" aria-hidden="true"></div>
+          <div class="spider-house" id="spider-house" aria-hidden="true">
+            <div class="house-roof"></div>
+            <div class="house-body">
+              <span class="house-window"></span>
+              <span class="house-door"></span>
+              <span class="house-label">WEBBY'S NEST</span>
+            </div>
+          </div>
           <svg class="pet" id="pet" viewBox="0 0 320 300" role="img" aria-label="Webby, a friendly dark spider with eight legs and bright green eyes">
             <g fill="none" stroke="var(--webby-primary)" stroke-linecap="round" opacity=".2">
               <circle cx="160" cy="157" r="119"/>
@@ -608,8 +712,7 @@
 
         <div class="care-heading"><h3 class="section-heading">Choose an action</h3><span>INPUT REQUIRED</span></div>
         <div class="actions">
-          <button class="action feed" id="feed-button" type="button"><span class="action-icon" aria-hidden="true">🪰</span><span class="action-text"><span class="action-title">Feed Webby</span><span class="action-detail">A tasty treat and a smile</span></span></button>
-          <button class="action feed" id="hunt-button" type="button"><span class="action-icon" aria-hidden="true">🪰</span><span class="action-text"><span class="action-title">Hunt for bugs</span><span class="action-detail">Solve code to earn a snack</span></span></button>
+          <button class="action feed" id="feed-button" type="button"><span class="action-icon" aria-hidden="true">🪰</span><span class="action-text"><span class="action-title">Feed Webby</span><span class="action-detail">Catch a bug in the code game</span></span></button>
           <button class="action play" id="play-button" type="button"><span class="action-icon" aria-hidden="true">🕸️</span><span class="action-text"><span class="action-title">Spin a web</span><span class="action-detail">A little fun & exercise</span></span></button>
           <button class="action pet-action" id="pet-button" type="button"><span class="action-icon" aria-hidden="true">🫶</span><span class="action-text"><span class="action-title">Give a high-five</span><span class="action-detail">Show Webby some love</span></span></button>
           <button class="action rest" id="rest-button" type="button"><span class="action-icon" aria-hidden="true">🌙</span><span class="action-text"><span class="action-title">Take a nap</span><span class="action-detail">Recharge those legs</span></span></button>
@@ -670,6 +773,8 @@
       const speech = $("speech");
       const game = $("bug-game");
       const petStage = $("pet-stage");
+      const house = $("spider-house");
+      const IDLE_TIMEOUT_MS = 60000;
       const challenges = [
         {
           lines: ['const food = 0;', 'if (food = 0) {', '  console.log("Webby is hungry");', '}'],
@@ -692,6 +797,7 @@
       let expressionTimer;
       let activeChallenge;
       let answered = false;
+      let idleTimer;
 
       function clamp(value) {
         return Math.max(0, Math.min(100, Math.round(value)));
@@ -757,7 +863,6 @@
           $(`${key}-meter`).parentElement.setAttribute("aria-valuenow", value);
         });
         $("feed-button").disabled = state.food >= 95;
-        $("hunt-button").disabled = state.food >= 95;
         $("play-button").disabled = state.energy < 10;
         $("rest-button").disabled = state.energy >= 95;
       }
@@ -810,6 +915,7 @@
       }
 
       function movePet() {
+        if (house.classList.contains("is-occupied")) return;
         const petWidth = pet.getBoundingClientRect().width;
         const petHeight = pet.getBoundingClientRect().height;
         const maxX = Math.max(8, petStage.clientWidth - petWidth - 8);
@@ -820,6 +926,38 @@
         const y = reducedMotion ? (maxY + minY) / 2 : minY + Math.random() * (maxY - minY);
         pet.style.left = `${x}px`;
         pet.style.top = `${y}px`;
+      }
+
+      function movePetHome() {
+        const houseRect = house.getBoundingClientRect();
+        const stageRect = petStage.getBoundingClientRect();
+        const petWidth = pet.getBoundingClientRect().width;
+        const petHeight = pet.getBoundingClientRect().height;
+        pet.style.left = `${houseRect.left - stageRect.left + houseRect.width / 2 - petWidth / 2}px`;
+        pet.style.top = `${houseRect.top - stageRect.top + houseRect.height * .58 - petHeight * .64}px`;
+      }
+
+      function goToSleep() {
+        house.classList.add("is-occupied");
+        movePetHome();
+        say("Webby has gone to his house for a little sleep. 💤", "is-sleeping", "sleepy");
+      }
+
+      function wakeWebby() {
+        if (!house.classList.contains("is-occupied")) return;
+        house.classList.remove("is-occupied");
+        pet.classList.remove("is-sleeping");
+        movePet();
+      }
+
+      function scheduleIdleSleep() {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(goToSleep, IDLE_TIMEOUT_MS);
+      }
+
+      function registerActivity() {
+        wakeWebby();
+        scheduleIdleSleep();
       }
 
       function startBugHunt() {
@@ -857,11 +995,7 @@
         act({ energy: -2 }, "No bug there—keep looking! 🔎", "");
       }
 
-      $("hunt-button").addEventListener("click", startBugHunt);
-      $("feed-button").addEventListener("click", () => {
-        if (state.food >= 95) return say("I'm all full up, thank you!", "");
-        act({ food: 24, happy: 8 }, "Yum! That was delicious! 😊", "", "happy");
-      });
+      $("feed-button").addEventListener("click", startBugHunt);
 
       $("skin-select").addEventListener("change", (event) => {
         state.skin = event.target.value;
@@ -917,10 +1051,18 @@
       movePet();
       speech.textContent = mood().speech;
       saveState();
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reducedMotion) {
         setInterval(movePet, 2800);
-        window.addEventListener("resize", movePet);
       }
+      window.addEventListener("resize", () => {
+        if (house.classList.contains("is-occupied")) movePetHome();
+        else if (!reducedMotion) movePet();
+      });
+      document.addEventListener("pointerdown", registerActivity, { passive: true });
+      document.addEventListener("pointermove", registerActivity, { passive: true });
+      document.addEventListener("keydown", registerActivity);
+      scheduleIdleSleep();
 
       setInterval(() => {
         Object.entries(DECAY_PER_TICK).forEach(([key, amount]) => {
