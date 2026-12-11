@@ -362,6 +362,7 @@
     .pet.is-playing { animation: bounce .48s ease-in-out 3; }
     .pet.is-petting { animation: wiggle .3s ease-in-out 4; }
     .pet.is-sleeping { animation: sleepy 2.4s ease-in-out infinite; }
+    .pet.is-dead { filter: grayscale(1); opacity: .38; cursor: default; }
     .pet.is-walking .legs-left { animation: leg-step .28s ease-in-out infinite alternate; }
     .pet.is-walking .legs-right { animation: leg-step .28s ease-in-out infinite alternate-reverse; }
     .pet.is-climbing .legs-left { animation: climb-step .38s ease-in-out infinite alternate; }
@@ -623,6 +624,22 @@
 
     .bug-game::backdrop { background: rgba(0, 0, 0, .76); }
 
+    .death-screen {
+      width: min(100% - 32px, 430px);
+      padding: 28px;
+      border: 1px solid var(--orange);
+      background: var(--panel);
+      color: var(--ink);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .7);
+      text-align: center;
+    }
+
+    .death-screen::backdrop { background: rgba(0, 0, 0, .82); }
+    .death-screen .eyebrow { color: var(--orange); }
+    .death-screen h2 { margin: 12px 0; font-size: 30px; letter-spacing: -.05em; }
+    .death-screen p { margin: 0 0 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .death-restart { width: 100%; padding: 13px 16px; border: 1px solid var(--orange); background: var(--orange); color: var(--bg); cursor: pointer; font: 700 11px var(--mono); }
+
     .game-top {
       display: flex;
       justify-content: space-between;
@@ -836,7 +853,7 @@
           <form class="rename" id="rename-form">
             <label for="name-input" class="eyebrow" style="margin:0; letter-spacing:.05em">NAME</label>
             <input class="name-input" id="name-input" type="text" maxlength="16" value="Webby" aria-label="Pet name">
-            <button class="name-save" type="submit">SAVE</button>
+            <button class="name-save" id="name-save" type="submit">SAVE</button>
           </form>
           <button class="reset" id="reset-button" type="button">RESET PET</button>
         </div>
@@ -857,6 +874,13 @@
       <button class="game-done" id="game-done" type="button" hidden>DONE</button>
     </dialog>
 
+    <dialog class="death-screen" id="death-screen" aria-labelledby="death-title">
+      <p class="eyebrow">CARE SYSTEM // OFFLINE</p>
+      <h2 id="death-title">Webby has died.</h2>
+      <p id="death-reason">Webby ran out of the care he needed.</p>
+      <button class="death-restart" id="death-restart" type="button">RESET PET</button>
+    </dialog>
+
     <footer class="footer">WEBBY // LOCAL SAVE ACTIVE // COME BACK SOON, HUMAN</footer>
   </main>
 
@@ -865,7 +889,7 @@
       const STORAGE_KEY = "webby-spider-pet-v1";
       const TICK_MS = 10000;
       const DECAY_PER_TICK = { food: 1, energy: 1, happy: 1 };
-      const defaults = { name: "Webby", food: 78, energy: 72, happy: 84, skin: "moss", habitat: "forest", lastUpdate: Date.now() };
+      const defaults = { name: "Webby", food: 78, energy: 72, happy: 84, skin: "moss", habitat: "forest", dead: false, lastUpdate: Date.now() };
       const habitats = {
         forest: { name: "forest canopy", speech: "Hello from my leafy treetop home!" },
         cavern: { name: "moonlit cavern", speech: "It's nice and quiet in my crystal cave." },
@@ -882,6 +906,7 @@
       const pet = $("pet");
       const speech = $("speech");
       const game = $("bug-game");
+      const deathScreen = $("death-screen");
       const petStage = $("pet-stage");
       const house = $("spider-house");
       const IDLE_TIMEOUT_MS = 60000;
@@ -924,6 +949,7 @@
             happy: clamp(Number(saved.happy) || 0),
             skin: Object.hasOwn(skins, saved.skin) ? saved.skin : defaults.skin,
             habitat: Object.hasOwn(habitats, saved.habitat) ? saved.habitat : defaults.habitat,
+            dead: saved.dead === true,
             lastUpdate: Number.isFinite(saved.lastUpdate) ? saved.lastUpdate : Date.now()
           };
         } catch (error) {
@@ -942,6 +968,10 @@
 
       function applyTimeAway() {
         const now = Date.now();
+        if (state.dead) {
+          state.lastUpdate = now;
+          return;
+        }
         const elapsedTicks = Math.max(0, Math.min(Math.floor((now - state.lastUpdate) / TICK_MS), 48 * 60));
         Object.entries(DECAY_PER_TICK).forEach(([key, amount]) => {
           state[key] = clamp(state[key] - elapsedTicks * amount);
@@ -964,11 +994,17 @@
         $("care-title").textContent = `How's ${state.name} doing?`;
         $("pet-caption").innerHTML = `<strong>${escapeHTML(state.name)}</strong> ${mood().text}`;
         $("name-input").value = state.name;
+        $("name-input").disabled = state.dead;
+        $("skin-select").disabled = state.dead;
+        $("habitat-select").disabled = state.dead;
+        $("pet").setAttribute("aria-disabled", String(state.dead));
         $("skin-select").value = state.skin;
         $("habitat-select").value = state.habitat;
         petStage.dataset.habitat = state.habitat;
         petStage.setAttribute("aria-label", `Webby's ${habitats[state.habitat].name} enclosure`);
-        pet.setAttribute("aria-label", `${state.name}, a friendly spider in his ${habitats[state.habitat].name}. Click or press Enter to pet him.`);
+        pet.setAttribute("aria-label", state.dead
+          ? `${state.name} has died. Reset the pet to start again.`
+          : `${state.name}, a friendly spider in his ${habitats[state.habitat].name}. Click or press Enter to pet him.`);
         Object.entries(skins[state.skin]).forEach(([key, value]) => {
           petStage.style.setProperty(`--webby-${key}`, value);
         });
@@ -977,9 +1013,11 @@
           $(`${key}-meter`).style.width = `${value}%`;
           $(`${key}-meter`).parentElement.setAttribute("aria-valuenow", value);
         });
-        $("feed-button").disabled = state.food >= 95;
-        $("play-button").disabled = state.energy < 10;
-        $("rest-button").disabled = state.energy >= 95;
+        $("feed-button").disabled = state.dead || state.food >= 95;
+        $("play-button").disabled = state.dead || state.energy < 10;
+        $("pet-button").disabled = state.dead;
+        $("rest-button").disabled = state.dead || state.energy >= 95;
+        $("name-save").disabled = state.dead;
       }
 
       function escapeHTML(value) {
@@ -1020,13 +1058,47 @@
       }
 
       function act(changes, message, animation, expression) {
+        if (state.dead) return;
         Object.entries(changes).forEach(([key, amount]) => {
           state[key] = clamp(state[key] + amount);
         });
         state.lastUpdate = Date.now();
+        if (checkDeath()) return;
         saveState();
         render();
         say(message, animation, expression);
+      }
+
+      function checkDeath() {
+        if (!state.dead && state.food > 0 && state.energy > 0) return false;
+        state.dead = true;
+        state.lastUpdate = Date.now();
+        clearTimeout(idleTimer);
+        saveState();
+        render();
+        if (game.open) game.close();
+        house.classList.remove("is-occupied");
+        pet.classList.remove("is-playing", "is-petting", "is-sleeping", "is-walking", "is-climbing");
+        pet.classList.add("is-dead");
+        clearTimeout(speechTimer);
+        speech.textContent = `${state.name} ran out of ${state.food <= 0 && state.energy <= 0 ? "food and energy" : state.food <= 0 ? "food" : "energy"}.`;
+        setExpression("sleepy");
+        $("death-reason").textContent = state.food <= 0 && state.energy <= 0
+          ? `${state.name} ran out of food and energy. Keep both needs above zero to keep him alive.`
+          : `${state.name} ran out of ${state.food <= 0 ? "food" : "energy"}. Keep both needs above zero to keep him alive.`;
+        $("death-title").textContent = `${state.name} has died.`;
+        if (!deathScreen.open) deathScreen.showModal();
+        return true;
+      }
+
+      function resetPet() {
+        state = { ...defaults, lastUpdate: Date.now() };
+        saveState();
+        render();
+        deathScreen.close();
+        pet.classList.remove("is-dead");
+        movePet();
+        say("System reset complete. Welcome back! ✨", "");
       }
 
       function movePet() {
@@ -1059,13 +1131,14 @@
       }
 
       function goToSleep() {
+        if (state.dead) return;
         house.classList.add("is-occupied");
         movePetHome();
         say("Webby has gone to his house for a little sleep. 💤", "is-sleeping", "sleepy");
       }
 
       function wakeWebby() {
-        if (!house.classList.contains("is-occupied")) return;
+        if (state.dead || !house.classList.contains("is-occupied")) return;
         house.classList.remove("is-occupied");
         pet.classList.remove("is-sleeping", "is-climbing");
         movePet();
@@ -1077,11 +1150,13 @@
       }
 
       function registerActivity() {
+        if (state.dead) return;
         wakeWebby();
         scheduleIdleSleep();
       }
 
       function startBugHunt() {
+        if (state.dead) return;
         if (state.food >= 95) return say("I'm all full up, thank you!", "");
         activeChallenge = challenges[Math.floor(Math.random() * challenges.length)];
         answered = false;
@@ -1100,7 +1175,7 @@
       }
 
       function chooseBugLine(index, button) {
-        if (answered) return;
+        if (answered || state.dead) return;
         if (index === activeChallenge.bug) {
           answered = true;
           button.classList.add("is-correct");
@@ -1134,6 +1209,7 @@
       });
 
       function petWebby() {
+        if (state.dead) return;
         act({ happy: 4 }, "Eight-legged high-five! Thanks for the pet. 🕷️", "is-petting", "happy");
       }
 
@@ -1152,15 +1228,18 @@
       });
 
       $("play-button").addEventListener("click", () => {
+        if (state.dead) return;
         if (state.energy < 10) return say("My legs need a recharge first.", "");
         act({ energy: -16, food: -7, happy: 19 }, "Web spinning: maximum fun! 🕸️", "is-playing");
       });
 
       $("pet-button").addEventListener("click", () => {
+        if (state.dead) return;
         act({ happy: 12 }, "Eight-legged high-five! 🕷️", "is-petting", "happy");
       });
 
       $("rest-button").addEventListener("click", () => {
+        if (state.dead) return;
         if (state.energy >= 95) return say("I'm wide awake already!", "");
         act({ energy: 27, food: -5, happy: 3 }, "Nap mode activated. 🌙", "is-sleeping");
         setTimeout(() => pet.classList.remove("is-sleeping"), 4500);
@@ -1168,6 +1247,7 @@
 
       $("rename-form").addEventListener("submit", (event) => {
         event.preventDefault();
+        if (state.dead) return;
         const name = $("name-input").value.trim();
         if (!name) {
           $("name-input").value = state.name;
@@ -1181,22 +1261,24 @@
 
       $("reset-button").addEventListener("click", () => {
         if (!window.confirm("Reset Webby's care stats? Current progress will be cleared.")) return;
-        state = { ...defaults, lastUpdate: Date.now() };
-        saveState();
-        render();
-        say("System reset complete. Welcome back! ✨", "");
+        resetPet();
       });
+      $("death-restart").addEventListener("click", resetPet);
+      deathScreen.addEventListener("cancel", (event) => event.preventDefault());
 
       applyTimeAway();
       render();
-      movePet();
-      speech.textContent = mood().speech;
+      if (!checkDeath()) {
+        movePet();
+        speech.textContent = mood().speech;
+      }
       saveState();
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reducedMotion) {
-        setInterval(movePet, 2800);
+        setInterval(() => { if (!state.dead) movePet(); }, 2800);
       }
       window.addEventListener("resize", () => {
+        if (state.dead) return;
         if (house.classList.contains("is-occupied")) movePetHome();
         else if (!reducedMotion) movePet();
       });
@@ -1206,10 +1288,12 @@
       scheduleIdleSleep();
 
       setInterval(() => {
+        if (state.dead) return;
         Object.entries(DECAY_PER_TICK).forEach(([key, amount]) => {
           state[key] = clamp(state[key] - amount);
         });
         state.lastUpdate = Date.now();
+        if (checkDeath()) return;
         render();
         saveState();
       }, TICK_MS);

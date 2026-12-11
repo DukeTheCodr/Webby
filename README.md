@@ -10,4 +10,8 @@ After a minute without interaction, Webby heads to his nest and sleeps;
 interacting with the page wakes him. Pick a skin to change his colors. His care
 stats, name, selected skin, and habitat are saved in your browser.
 
+Food and energy decrease over time, including while you're away. If either
+reaches zero, Webby dies and the game is over; use **RESET PET** to start a new
+life.
+
 Open `index.html` in a browser to play.
