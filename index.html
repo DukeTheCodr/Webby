@@ -299,7 +299,7 @@
     }
 
     .action:active:not(:disabled) { transform: translateY(0) scale(.98); }
-    .action:focus-visible, .name-input:focus-visible, .name-save:focus-visible, .reset:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .action:focus-visible, .name-input:focus-visible, .name-save:focus-visible, .reset:focus-visible, .game-close:focus-visible, .code-line:focus-visible, .game-done:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
     .action:disabled { cursor: not-allowed; opacity: .48; }
 
     .action-icon {
@@ -361,6 +361,66 @@
     }
 
     .reset:hover { color: var(--green); }
+
+    .bug-game {
+      width: min(100% - 32px, 520px);
+      max-height: min(720px, calc(100% - 32px));
+      padding: 24px;
+      border: 1px solid var(--green);
+      background: var(--panel);
+      color: var(--ink);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .6);
+    }
+
+    .bug-game::backdrop { background: rgba(0, 0, 0, .76); }
+
+    .game-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .game-close {
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font: 11px var(--mono);
+    }
+
+    .game-prompt { margin: 14px 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .code-lines { display: grid; gap: 7px; }
+
+    .code-line {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      background: #07110f;
+      color: var(--ink);
+      cursor: pointer;
+      font: 12px/1.5 var(--mono);
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    .code-line:hover:not(:disabled) { border-color: var(--green); background: var(--panel-raised); }
+    .code-line:disabled { cursor: default; opacity: .8; }
+    .code-line.is-correct { border-color: var(--green); color: var(--green); }
+    .code-line.is-wrong { border-color: var(--orange); color: var(--orange); }
+
+    .game-feedback { min-height: 42px; margin: 13px 0 0; color: var(--green); font: 11px/1.5 var(--mono); }
+
+    .game-done {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--green);
+      background: var(--green);
+      color: var(--bg);
+      cursor: pointer;
+      font: 700 11px var(--mono);
+    }
 
     .footer {
       padding: 14px 24px;
@@ -481,7 +541,7 @@
 
         <div class="care-heading"><h3 class="section-heading">Choose an action</h3><span>INPUT REQUIRED</span></div>
         <div class="actions">
-          <button class="action feed" id="feed-button" type="button"><span class="action-icon" aria-hidden="true">🪰</span><span class="action-text"><span class="action-title">Feed Webby</span><span class="action-detail">Deliver a tasty bug</span></span></button>
+          <button class="action feed" id="hunt-button" type="button"><span class="action-icon" aria-hidden="true">🪰</span><span class="action-text"><span class="action-title">Hunt for bugs</span><span class="action-detail">Solve code to earn a snack</span></span></button>
           <button class="action play" id="play-button" type="button"><span class="action-icon" aria-hidden="true">🕸️</span><span class="action-text"><span class="action-title">Spin a web</span><span class="action-detail">A little fun & exercise</span></span></button>
           <button class="action pet-action" id="pet-button" type="button"><span class="action-icon" aria-hidden="true">🫶</span><span class="action-text"><span class="action-title">Give a high-five</span><span class="action-detail">Show Webby some love</span></span></button>
           <button class="action rest" id="rest-button" type="button"><span class="action-icon" aria-hidden="true">🌙</span><span class="action-text"><span class="action-title">Take a nap</span><span class="action-detail">Recharge those legs</span></span></button>
@@ -498,18 +558,54 @@
       </section>
     </div>
 
+    <dialog class="bug-game" id="bug-game" aria-labelledby="game-title">
+      <div class="game-top">
+        <div>
+          <p class="eyebrow" style="text-align:left">BUG BOUNTY // CODE REVIEW</p>
+          <h2 class="section-heading" id="game-title">Find the bug</h2>
+        </div>
+        <button class="game-close" id="game-close" type="button" aria-label="Close bug hunt">CLOSE</button>
+      </div>
+      <p class="game-prompt">One line has a coding bug. Pick it to catch a bug for Webby!</p>
+      <div class="code-lines" id="code-lines"></div>
+      <p class="game-feedback" id="game-feedback" aria-live="polite"></p>
+      <button class="game-done" id="game-done" type="button" hidden>DONE</button>
+    </dialog>
+
     <footer class="footer">WEBBY // LOCAL SAVE ACTIVE // COME BACK SOON, HUMAN</footer>
   </main>
 
   <script>
     (() => {
       const STORAGE_KEY = "webby-spider-pet-v1";
+      const TICK_MS = 30000;
+      const DECAY_PER_TICK = { food: 1, energy: 1, happy: 1 };
       const defaults = { name: "Webby", food: 78, energy: 72, happy: 84, lastUpdate: Date.now() };
       const $ = (id) => document.getElementById(id);
       const pet = $("pet");
       const speech = $("speech");
+      const game = $("bug-game");
+      const challenges = [
+        {
+          lines: ['const food = 0;', 'if (food = 0) {', '  console.log("Webby is hungry");', '}'],
+          bug: 1,
+          explanation: "That condition assigns 0 instead of checking whether food is 0."
+        },
+        {
+          lines: ['const bugs = ["fly", "moth"];', 'bugs.push("beetle");', 'console.log(bugs.lenght);', 'console.log("Bug hunt ready");'],
+          bug: 2,
+          explanation: "The array property is spelled length, not lenght."
+        },
+        {
+          lines: ['let energy = 20;', 'function rest() {', '  energy + 10;', '  return energy;', '}'],
+          bug: 2,
+          explanation: "Adding 10 does not update energy; the result needs to be assigned."
+        }
+      ];
       let state = loadState();
       let speechTimer;
+      let activeChallenge;
+      let answered = false;
 
       function clamp(value) {
         return Math.max(0, Math.min(100, Math.round(value)));
@@ -542,10 +638,10 @@
 
       function applyTimeAway() {
         const now = Date.now();
-        const elapsedMinutes = Math.max(0, Math.min((now - state.lastUpdate) / 60000, 60 * 24));
-        state.food = clamp(state.food - elapsedMinutes * 0.6);
-        state.energy = clamp(state.energy - elapsedMinutes * 0.25);
-        state.happy = clamp(state.happy - elapsedMinutes * 0.12);
+        const elapsedTicks = Math.max(0, Math.min(Math.floor((now - state.lastUpdate) / TICK_MS), 48 * 60));
+        Object.entries(DECAY_PER_TICK).forEach(([key, amount]) => {
+          state[key] = clamp(state[key] - elapsedTicks * amount);
+        });
         state.lastUpdate = now;
       }
 
@@ -569,6 +665,7 @@
           $(`${key}-meter`).style.width = `${value}%`;
           $(`${key}-meter`).parentElement.setAttribute("aria-valuenow", value);
         });
+        $("hunt-button").disabled = state.food >= 95;
         $("play-button").disabled = state.energy < 10;
         $("rest-button").disabled = state.energy >= 95;
       }
@@ -606,9 +703,46 @@
         say(message, animation);
       }
 
-      $("feed-button").addEventListener("click", () => {
+      function startBugHunt() {
         if (state.food >= 95) return say("I'm all full up, thank you!", "");
-        act({ food: 24, happy: 5 }, "Bug acquired. Delicious! 🪰", "");
+        activeChallenge = challenges[Math.floor(Math.random() * challenges.length)];
+        answered = false;
+        $("code-lines").replaceChildren();
+        $("game-feedback").textContent = "";
+        $("game-done").hidden = true;
+        activeChallenge.lines.forEach((line, index) => {
+          const button = document.createElement("button");
+          button.className = "code-line";
+          button.type = "button";
+          button.textContent = `${String(index + 1).padStart(2, "0")}  ${line}`;
+          button.addEventListener("click", () => chooseBugLine(index, button));
+          $("code-lines").append(button);
+        });
+        game.showModal();
+      }
+
+      function chooseBugLine(index, button) {
+        if (answered) return;
+        if (index === activeChallenge.bug) {
+          answered = true;
+          button.classList.add("is-correct");
+          $("code-lines").querySelectorAll("button").forEach((line) => { line.disabled = true; });
+          $("game-feedback").textContent = `${activeChallenge.explanation} Bug caught! +18 food, +5 web vibes.`;
+          $("game-done").hidden = false;
+          act({ food: 18, happy: 5 }, "Bug caught! Webby gets a tasty snack. 🪰", "");
+          return;
+        }
+        button.classList.add("is-wrong");
+        button.disabled = true;
+        $("game-feedback").textContent = "Not that line! Try another. Webby uses a little energy while you search.";
+        act({ energy: -2 }, "No bug there—keep looking! 🔎", "");
+      }
+
+      $("hunt-button").addEventListener("click", startBugHunt);
+      $("game-close").addEventListener("click", () => game.close());
+      $("game-done").addEventListener("click", () => game.close());
+      game.addEventListener("click", (event) => {
+        if (event.target === game) game.close();
       });
 
       $("play-button").addEventListener("click", () => {
@@ -653,13 +787,13 @@
       saveState();
 
       setInterval(() => {
-        state.food = clamp(state.food - 0.6);
-        state.energy = clamp(state.energy - 0.25);
-        state.happy = clamp(state.happy - 0.12);
+        Object.entries(DECAY_PER_TICK).forEach(([key, amount]) => {
+          state[key] = clamp(state[key] - amount);
+        });
         state.lastUpdate = Date.now();
         render();
         saveState();
-      }, 60000);
+      }, TICK_MS);
 
       $("day-label").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(new Date()).toUpperCase() + " // SYSTEM ONLINE";
     })();
