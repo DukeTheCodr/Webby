@@ -167,6 +167,7 @@
       margin-top: 21px;
       overflow: hidden;
       border: 1px solid var(--line);
+      perspective: 900px;
       background:
         linear-gradient(rgba(134, 255, 188, .035) 1px, transparent 1px),
         linear-gradient(90deg, rgba(134, 255, 188, .035) 1px, transparent 1px),
@@ -174,6 +175,27 @@
         #091511;
       background-size: 24px 24px, 24px 24px, auto, auto;
       box-shadow: inset 0 0 30px rgba(0, 0, 0, .3);
+    }
+
+    .pet-stage[data-habitat="cavern"] {
+      background:
+        radial-gradient(ellipse at 50% 100%, rgba(118, 91, 178, .35), transparent 58%),
+        radial-gradient(ellipse at 12% 18%, rgba(104, 151, 221, .15), transparent 34%),
+        linear-gradient(155deg, #17162a, #101521 68%, #171325);
+    }
+
+    .pet-stage[data-habitat="garden"] {
+      background:
+        radial-gradient(ellipse at 50% 100%, rgba(111, 140, 62, .3), transparent 56%),
+        radial-gradient(ellipse at 86% 16%, rgba(255, 214, 116, .2), transparent 27%),
+        linear-gradient(#1b3026, #15251c 70%, #263322);
+    }
+
+    .pet-stage[data-habitat="reef"] {
+      background:
+        radial-gradient(ellipse at 50% 100%, rgba(32, 132, 145, .36), transparent 57%),
+        radial-gradient(ellipse at 18% 20%, rgba(76, 195, 207, .18), transparent 35%),
+        linear-gradient(#102c38, #10232e 68%, #10343a);
     }
 
     .pet-stage::before {
@@ -206,6 +228,7 @@
       background: linear-gradient(#8d6842, #543d2b);
       box-shadow: 0 5px 9px rgba(0, 0, 0, .35);
       transform-origin: left center;
+      translate: 0 0 8px;
     }
 
     .climb-branch::before, .climb-branch::after {
@@ -223,6 +246,36 @@
     .branch-middle { bottom: 156px; left: 94px; width: 157px; transform: rotate(17deg); }
     .branch-low { bottom: 43px; left: 42px; width: 158px; transform: rotate(-12deg); }
 
+    [data-habitat="cavern"] .climb-branch {
+      border-color: rgba(165, 157, 224, .65);
+      border-radius: 4px;
+      background: linear-gradient(90deg, #6172a7, #a4a0d4 48%, #59648f);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, .4), inset 0 2px 3px rgba(255, 255, 255, .18);
+    }
+
+    [data-habitat="cavern"] .climb-branch::before,
+    [data-habitat="cavern"] .climb-branch::after { background: #8c82bf; }
+    [data-habitat="cavern"] .branch-left { bottom: 90px; left: -24px; width: 190px; transform: rotate(-48deg); }
+    [data-habitat="cavern"] .branch-middle { bottom: 154px; left: 148px; width: 180px; transform: rotate(52deg); }
+    [data-habitat="cavern"] .branch-low { bottom: 37px; left: 121px; width: 195px; transform: rotate(-8deg); }
+
+    [data-habitat="garden"] .branch-left { bottom: 102px; left: -22px; width: 190px; transform: rotate(-8deg); }
+    [data-habitat="garden"] .branch-middle { bottom: 164px; left: 185px; width: 190px; transform: rotate(8deg); }
+    [data-habitat="garden"] .branch-low { bottom: 42px; left: 30px; width: 190px; transform: rotate(7deg); }
+
+    [data-habitat="reef"] .climb-branch {
+      height: 11px;
+      border-color: rgba(91, 204, 194, .55);
+      background: linear-gradient(#56a99c, #24676b);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, .35), inset 0 2px 3px rgba(255, 255, 255, .18);
+    }
+
+    [data-habitat="reef"] .climb-branch::before,
+    [data-habitat="reef"] .climb-branch::after { background: #e8877e; }
+    [data-habitat="reef"] .branch-left { bottom: 99px; left: -32px; width: 212px; transform: rotate(5deg); }
+    [data-habitat="reef"] .branch-middle { bottom: 162px; left: 152px; width: 192px; transform: rotate(-12deg); }
+    [data-habitat="reef"] .branch-low { bottom: 38px; left: 22px; width: 180px; transform: rotate(14deg); }
+
     .spider-house {
       position: absolute;
       right: 17px;
@@ -232,6 +285,7 @@
       height: 100px;
       filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .35));
       transition: filter .3s ease;
+      transform: translateZ(18px);
     }
 
     .spider-house.is-occupied { filter: drop-shadow(0 0 12px var(--webby-primary)); }
@@ -299,6 +353,8 @@
       overflow: visible;
       filter: drop-shadow(0 0 22px var(--webby-glow));
       transform-origin: 50% 80%;
+      transform-style: preserve-3d;
+      translate: 0 0 26px;
       animation: bob 3.6s ease-in-out infinite;
       transition: left 1.8s ease-in-out, top 1.8s ease-in-out;
     }
@@ -306,11 +362,18 @@
     .pet.is-playing { animation: bounce .48s ease-in-out 3; }
     .pet.is-petting { animation: wiggle .3s ease-in-out 4; }
     .pet.is-sleeping { animation: sleepy 2.4s ease-in-out infinite; }
+    .pet.is-walking .legs-left { animation: leg-step .28s ease-in-out infinite alternate; }
+    .pet.is-walking .legs-right { animation: leg-step .28s ease-in-out infinite alternate-reverse; }
+    .pet.is-climbing .legs-left { animation: climb-step .38s ease-in-out infinite alternate; }
+    .pet.is-climbing .legs-right { animation: climb-step .38s ease-in-out infinite alternate-reverse; }
+    .pet.is-sleeping .legs-left, .pet.is-sleeping .legs-right { animation: none; }
 
     @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8px) rotate(1deg); } }
     @keyframes bounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-25px) scale(1.03); } }
     @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
     @keyframes sleepy { 0%, 100% { transform: translateY(2px) scaleY(.99); } 50% { transform: translateY(7px) scaleY(.97); } }
+    @keyframes leg-step { from { transform: translateY(-3px) rotate(-2deg); } to { transform: translateY(3px) rotate(2deg); } }
+    @keyframes climb-step { from { transform: translateY(3px) rotate(-4deg); } to { transform: translateY(-4px) rotate(4deg); } }
 
     .speech {
       position: absolute;
@@ -337,6 +400,34 @@
     }
 
     .pet-caption strong { color: var(--orange); }
+
+    .habitat-row {
+      width: min(100%, 410px);
+      margin: 12px 0 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .habitat-label {
+      color: var(--muted);
+      font: 10px var(--mono);
+      letter-spacing: .08em;
+    }
+
+    .habitat-select {
+      min-width: 175px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font: 11px var(--mono);
+    }
+
+    .habitat-select:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .pet[role="button"] { cursor: pointer; }
+    .pet[role="button"]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
 
     .care-side {
       padding: 34px 34px 28px;
@@ -598,6 +689,7 @@
       .pet-stage { height: 290px; margin-top: 5px; }
       .pet { width: 150px; }
       .speech { top: 30px; right: 0; }
+      .habitat-row { margin-bottom: 9px; }
       .care-side { padding: 28px 25px; }
       .bottom-row { margin-top: 24px; }
     }
@@ -610,9 +702,10 @@
       .pet-stage { height: 245px; }
       .action { gap: 8px; padding: 9px; }
       .action-icon { width: 34px; height: 34px; flex-basis: 34px; }
-      .action-detail { font-size: 8px; }
+      .action-detail { font-size: 8px; white-space: normal; line-height: 1.35; }
       .name-input { width: 98px; }
       .skin-select { min-width: 130px; }
+      .habitat-select { min-width: 145px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -633,7 +726,7 @@
           <p class="eyebrow">your friendly neighborhood spider</p>
           <h1>Meet <span class="pet-name" id="pet-name">Webby</span></h1>
         </div>
-        <div class="pet-stage" id="pet-stage" role="region" aria-label="Webby's enclosure">
+        <div class="pet-stage" id="pet-stage" data-habitat="forest" role="region" aria-label="Webby's forest canopy enclosure">
           <div class="speech" id="speech" aria-live="polite">Ready to spin into a new day?</div>
           <div class="climb-branch branch-left" aria-hidden="true"></div>
           <div class="climb-branch branch-middle" aria-hidden="true"></div>
@@ -646,18 +739,20 @@
               <span class="house-label">WEBBY'S NEST</span>
             </div>
           </div>
-          <svg class="pet" id="pet" viewBox="0 0 320 300" role="img" aria-label="Webby, a friendly dark spider with eight legs and bright green eyes">
+          <svg class="pet" id="pet" viewBox="0 0 320 300" role="button" tabindex="0" aria-label="Webby, a friendly spider. Click or press Enter to pet him.">
             <g fill="none" stroke="var(--webby-primary)" stroke-linecap="round" opacity=".2">
               <circle cx="160" cy="157" r="119"/>
               <circle cx="160" cy="157" r="91"/>
               <path d="M160 38v238M41 157h238M76 73l168 168M244 73 76 241"/>
             </g>
             <ellipse cx="160" cy="268" rx="80" ry="10" fill="var(--webby-primary)" opacity=".08"/>
-            <g fill="none" stroke="var(--webby-primary)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+            <g class="legs-left" fill="none" stroke="var(--webby-primary)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M126 119 95 92 56 93 35 68"/>
               <path d="M119 137 81 126 48 143 22 130"/>
               <path d="M119 159 80 165 51 193 25 190"/>
               <path d="M128 180 99 204 91 239 70 259"/>
+            </g>
+            <g class="legs-right" fill="none" stroke="var(--webby-primary)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M194 119 225 92 264 93 285 68"/>
               <path d="M201 137 239 126 272 143 298 130"/>
               <path d="M201 159 240 165 269 193 295 190"/>
@@ -687,6 +782,15 @@
             <circle cx="160" cy="78" r="4" fill="var(--webby-secondary)"/>
             <text x="160" y="286" fill="var(--webby-primary)" font-family="monospace" font-size="9" text-anchor="middle" letter-spacing="2">WEBBY ONLINE</text>
           </svg>
+        </div>
+        <div class="habitat-row">
+          <label class="habitat-label" for="habitat-select">WEBBY'S HABITAT</label>
+          <select class="habitat-select" id="habitat-select">
+            <option value="forest">Forest canopy</option>
+            <option value="cavern">Moonlit cavern</option>
+            <option value="garden">Sunlit garden</option>
+            <option value="reef">Coral reef</option>
+          </select>
         </div>
         <p class="pet-caption" id="pet-caption"><strong>Webby</strong> is feeling cozy today.</p>
       </section>
@@ -761,7 +865,13 @@
       const STORAGE_KEY = "webby-spider-pet-v1";
       const TICK_MS = 30000;
       const DECAY_PER_TICK = { food: 1, energy: 1, happy: 1 };
-      const defaults = { name: "Webby", food: 78, energy: 72, happy: 84, skin: "moss", lastUpdate: Date.now() };
+      const defaults = { name: "Webby", food: 78, energy: 72, happy: 84, skin: "moss", habitat: "forest", lastUpdate: Date.now() };
+      const habitats = {
+        forest: { name: "forest canopy", speech: "Hello from my leafy treetop home!" },
+        cavern: { name: "moonlit cavern", speech: "It's nice and quiet in my crystal cave." },
+        garden: { name: "sunlit garden", speech: "The flowers make excellent neighbors!" },
+        reef: { name: "coral reef", speech: "Bloop! I love my underwater hideaway." }
+      };
       const skins = {
         moss: { primary: "#83f2a6", secondary: "#ff9d67", body: "#173127", face: "#10231b", glow: "rgba(131, 242, 166, .16)" },
         ocean: { primary: "#73d9ff", secondary: "#a7f3e5", body: "#17303a", face: "#10212b", glow: "rgba(115, 217, 255, .18)" },
@@ -813,6 +923,7 @@
             energy: clamp(Number(saved.energy) || 0),
             happy: clamp(Number(saved.happy) || 0),
             skin: Object.hasOwn(skins, saved.skin) ? saved.skin : defaults.skin,
+            habitat: Object.hasOwn(habitats, saved.habitat) ? saved.habitat : defaults.habitat,
             lastUpdate: Number.isFinite(saved.lastUpdate) ? saved.lastUpdate : Date.now()
           };
         } catch (error) {
@@ -854,6 +965,10 @@
         $("pet-caption").innerHTML = `<strong>${escapeHTML(state.name)}</strong> ${mood().text}`;
         $("name-input").value = state.name;
         $("skin-select").value = state.skin;
+        $("habitat-select").value = state.habitat;
+        petStage.dataset.habitat = state.habitat;
+        petStage.setAttribute("aria-label", `Webby's ${habitats[state.habitat].name} enclosure`);
+        pet.setAttribute("aria-label", `${state.name}, a friendly spider in his ${habitats[state.habitat].name}. Click or press Enter to pet him.`);
         Object.entries(skins[state.skin]).forEach(([key, value]) => {
           petStage.style.setProperty(`--webby-${key}`, value);
         });
@@ -894,7 +1009,7 @@
         clearTimeout(speechTimer);
         speechTimer = setTimeout(() => { speech.textContent = mood().speech; }, 4000);
         setExpression(expression);
-        pet.classList.remove("is-playing", "is-petting", "is-sleeping");
+        pet.classList.remove("is-playing", "is-petting", "is-sleeping", "is-walking", "is-climbing");
         if (animation) {
           void pet.offsetWidth;
           pet.classList.add(animation);
@@ -924,6 +1039,10 @@
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const x = reducedMotion ? (maxX + 8) / 2 : 8 + Math.random() * (maxX - 8);
         const y = reducedMotion ? (maxY + minY) / 2 : minY + Math.random() * (maxY - minY);
+        const climbing = y < petStage.clientHeight * .42;
+        pet.classList.remove("is-sleeping");
+        pet.classList.toggle("is-climbing", climbing);
+        pet.classList.toggle("is-walking", !climbing);
         pet.style.left = `${x}px`;
         pet.style.top = `${y}px`;
       }
@@ -933,6 +1052,8 @@
         const stageRect = petStage.getBoundingClientRect();
         const petWidth = pet.getBoundingClientRect().width;
         const petHeight = pet.getBoundingClientRect().height;
+        pet.classList.add("is-climbing");
+        pet.classList.remove("is-walking");
         pet.style.left = `${houseRect.left - stageRect.left + houseRect.width / 2 - petWidth / 2}px`;
         pet.style.top = `${houseRect.top - stageRect.top + houseRect.height * .58 - petHeight * .64}px`;
       }
@@ -946,7 +1067,7 @@
       function wakeWebby() {
         if (!house.classList.contains("is-occupied")) return;
         house.classList.remove("is-occupied");
-        pet.classList.remove("is-sleeping");
+        pet.classList.remove("is-sleeping", "is-climbing");
         movePet();
       }
 
@@ -1002,6 +1123,26 @@
         saveState();
         render();
         say("A fresh new look! How do I look? ✨", "");
+      });
+
+      $("habitat-select").addEventListener("change", (event) => {
+        state.habitat = event.target.value;
+        saveState();
+        render();
+        movePet();
+        say(habitats[state.habitat].speech, "is-playing", "happy");
+      });
+
+      function petWebby() {
+        act({ happy: 4 }, "Eight-legged high-five! Thanks for the pet. 🕷️", "is-petting", "happy");
+      }
+
+      pet.addEventListener("click", petWebby);
+      pet.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        if (event.repeat) return;
+        petWebby();
       });
 
       $("game-close").addEventListener("click", () => game.close());
