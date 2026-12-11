@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5eee4">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
-  <title>Little Paws — a tiny pet for your day</title>
+  <meta name="theme-color" content="#07110f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%B7%3C/text%3E%3C/svg%3E">
+  <title>Webby — your friendly neighborhood spider</title>
   <style>
     :root {
-      color-scheme: light;
-      --ink: #292a35;
-      --muted: #8d8a96;
-      --cream: #fffaf3;
-      --peach: #f5b88d;
-      --coral: #e9856f;
-      --lavender: #a999d5;
-      --mint: #a9cdb8;
-      --yellow: #f0c873;
-      --shadow: 0 20px 60px rgb(64 45 45 / 10%);
+      color-scheme: dark;
+      --bg: #07110f;
+      --panel: #0c1916;
+      --panel-raised: #10211c;
+      --ink: #e4f7eb;
+      --muted: #91aa9c;
+      --green: #83f2a6;
+      --orange: #ff9d67;
+      --line: rgba(168, 255, 208, .16);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
     }
 
     * { box-sizing: border-box; }
@@ -26,135 +26,149 @@
       min-width: 320px;
       min-height: 100vh;
       margin: 0;
-      padding: 28px;
+      padding: 24px;
       display: grid;
       place-items: center;
       color: var(--ink);
       background:
-        radial-gradient(ellipse at 12% 16%, #f6d8c6 0, transparent 26%),
-        radial-gradient(ellipse at 89% 84%, #ddd5f1 0, transparent 30%),
-        #f5eee4;
-      font-family: ui-rounded, "Avenir Next", Avenir, "Segoe UI", sans-serif;
+        radial-gradient(ellipse at 13% 10%, rgba(74, 173, 112, .14), transparent 32rem),
+        radial-gradient(ellipse at 90% 90%, rgba(255, 157, 103, .07), transparent 30rem),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(134, 255, 188, .025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(134, 255, 188, .025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      content: "";
+      pointer-events: none;
     }
 
     button, input { font: inherit; }
     button { color: inherit; }
 
     .app {
-      width: min(100%, 1040px);
+      width: min(100%, 1080px);
       overflow: hidden;
-      border: 1px solid rgb(255 255 255 / 80%);
-      border-radius: 30px;
-      background: var(--cream);
-      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      background: rgba(12, 25, 22, .94);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, .35);
     }
 
     .topbar {
-      min-height: 78px;
-      padding: 18px 34px;
+      min-height: 70px;
+      padding: 16px 30px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 18px;
-      border-bottom: 1px solid #f1eae2;
+      border-bottom: 1px solid var(--line);
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 15px;
-      font-weight: 850;
-      letter-spacing: -.03em;
+      font: 700 12px var(--mono);
+      letter-spacing: .12em;
     }
 
     .brand-mark {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       display: grid;
       place-items: center;
-      border-radius: 12px;
-      background: #fae5d7;
-      font-size: 19px;
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-size: 18px;
     }
 
     .day-chip {
       display: flex;
       align-items: center;
-      gap: 7px;
-      padding: 9px 13px;
-      border-radius: 99px;
-      background: #f5f0e9;
-      color: #77727d;
-      font-size: 12px;
-      font-weight: 700;
+      gap: 9px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font: 10px var(--mono);
+      letter-spacing: .04em;
     }
 
     .main {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(350px, .95fr);
-      min-height: 620px;
+      grid-template-columns: minmax(0, 1.02fr) minmax(350px, .98fr);
+      min-height: 630px;
     }
 
     .pet-side {
       position: relative;
-      min-height: 620px;
-      padding: 45px 34px 30px;
+      min-height: 630px;
+      padding: 42px 34px 30px;
       display: flex;
       flex-direction: column;
       align-items: center;
       overflow: hidden;
+      border-right: 1px solid var(--line);
       background:
-        radial-gradient(ellipse at 50% 65%, #fae9dc 0, #f8eee5 43%, #f6eee7 100%);
+        radial-gradient(ellipse at 50% 58%, rgba(56, 125, 79, .17), transparent 48%),
+        linear-gradient(rgba(134, 255, 188, .025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(134, 255, 188, .025) 1px, transparent 1px),
+        #091511;
+      background-size: auto, 28px 28px, 28px 28px, auto;
     }
 
     .pet-side::before, .pet-side::after {
       position: absolute;
       z-index: 0;
-      color: rgb(191 153 126 / 28%);
-      content: "✦";
-      font-size: 21px;
+      color: var(--green);
+      font: 10px var(--mono);
+      letter-spacing: .1em;
+      opacity: .55;
     }
 
-    .pet-side::before { top: 17%; left: 13%; }
-    .pet-side::after { top: 28%; right: 12%; font-size: 15px; }
+    .pet-side::before { top: 18%; left: 9%; content: "[ WEBBY.EXE ]"; }
+    .pet-side::after { right: 9%; bottom: 15%; content: "SYS // 01"; }
 
     .pet-intro, .pet-stage, .pet-caption { position: relative; z-index: 1; }
 
     .eyebrow {
-      margin: 0 0 8px;
-      color: #a39388;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .15em;
+      margin: 0 0 11px;
+      color: var(--green);
+      font: 10px var(--mono);
+      letter-spacing: .16em;
       text-align: center;
       text-transform: uppercase;
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(29px, 4vw, 39px);
-      font-weight: 850;
-      letter-spacing: -.055em;
+      font-size: clamp(32px, 4vw, 43px);
+      font-weight: 760;
+      letter-spacing: -.06em;
       text-align: center;
     }
 
-    .pet-name { color: #dd866c; }
+    .pet-name { color: var(--green); }
 
     .pet-stage {
-      width: min(100%, 390px);
-      height: 330px;
+      width: min(100%, 410px);
+      height: 355px;
       margin-top: 21px;
       display: grid;
       place-items: center;
     }
 
     .pet {
-      width: min(100%, 330px);
+      width: min(100%, 345px);
       overflow: visible;
-      filter: drop-shadow(0 19px 13px rgb(137 88 61 / 15%));
+      filter: drop-shadow(0 0 22px rgba(131, 242, 166, .16));
       transform-origin: 50% 80%;
-      animation: bob 3.2s ease-in-out infinite;
+      animation: bob 3.6s ease-in-out infinite;
     }
 
     .pet.is-playing { animation: bounce .48s ease-in-out 3; }
@@ -168,17 +182,14 @@
 
     .speech {
       position: absolute;
-      top: 28px;
-      right: 7px;
-      max-width: 145px;
-      padding: 10px 14px;
-      border: 1px solid #f2e7dc;
-      border-radius: 16px 16px 4px 16px;
-      background: #fffdf9;
-      box-shadow: 0 6px 20px rgb(68 43 31 / 7%);
-      color: #79717a;
-      font-size: 13px;
-      font-weight: 700;
+      top: 26px;
+      right: 0;
+      max-width: 165px;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--green);
+      font: 11px/1.5 var(--mono);
       text-align: center;
       animation: pop-in .25s ease-out;
     }
@@ -187,75 +198,71 @@
 
     .pet-caption {
       margin: -4px 0 0;
-      color: #8d8790;
-      font-size: 14px;
+      color: var(--muted);
+      font: 11px var(--mono);
       text-align: center;
     }
 
-    .pet-caption strong { color: #5d5662; }
+    .pet-caption strong { color: var(--orange); }
 
     .care-side {
-      padding: 37px 38px 30px;
+      padding: 34px 34px 28px;
       display: flex;
       flex-direction: column;
     }
 
     .section-heading {
       margin: 0;
-      font-size: 19px;
-      font-weight: 850;
-      letter-spacing: -.035em;
+      font-size: 18px;
+      font-weight: 720;
+      letter-spacing: -.03em;
     }
 
     .section-subtitle {
-      margin: 6px 0 22px;
+      margin: 7px 0 20px;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12px;
       line-height: 1.5;
     }
 
-    .stats { display: grid; gap: 16px; }
+    .stats { display: grid; gap: 11px; }
 
     .stat {
-      padding: 13px 15px 14px;
-      border: 1px solid #f0eae4;
-      border-radius: 16px;
-      background: #fffdf9;
+      padding: 12px 14px 13px;
+      border: 1px solid var(--line);
+      background: rgba(7, 17, 15, .55);
     }
 
     .stat-top {
-      margin-bottom: 10px;
+      margin-bottom: 9px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
-      font-weight: 750;
+      font: 11px var(--mono);
     }
 
     .stat-label { display: flex; align-items: center; gap: 8px; }
     .stat-emoji { font-size: 16px; }
-    .stat-value { color: #89838e; font-size: 12px; }
+    .stat-value { color: var(--green); font: 11px var(--mono); }
 
     .meter {
-      height: 9px;
+      height: 7px;
       overflow: hidden;
-      border-radius: 99px;
-      background: #f1eeeb;
+      background: #17241f;
     }
 
     .meter-fill {
       width: 70%;
       height: 100%;
-      border-radius: inherit;
       transition: width .45s ease, background-color .3s ease;
     }
 
-    .meter-fill.food { background: #eaa280; }
-    .meter-fill.energy { background: #9dcbb0; }
-    .meter-fill.happy { background: #b1a0dc; }
+    .meter-fill.food { background: var(--orange); }
+    .meter-fill.energy { background: var(--green); }
+    .meter-fill.happy { background: #9b9eff; }
 
     .care-heading {
-      margin: 28px 0 13px;
+      margin: 24px 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -263,7 +270,7 @@
     }
 
     .care-heading .section-heading { font-size: 17px; }
-    .care-heading span { color: #a09aa3; font-size: 11px; }
+    .care-heading span { color: var(--muted); font: 9px var(--mono); }
 
     .actions {
       display: grid;
@@ -272,14 +279,13 @@
     }
 
     .action {
-      min-height: 66px;
-      padding: 11px 13px;
+      min-height: 64px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
-      gap: 11px;
-      border: 1px solid #f0eae4;
-      border-radius: 15px;
-      background: #fffdf9;
+      gap: 10px;
+      border: 1px solid var(--line);
+      background: rgba(7, 17, 15, .55);
       cursor: pointer;
       text-align: left;
       transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
@@ -287,36 +293,32 @@
 
     .action:hover:not(:disabled) {
       transform: translateY(-2px);
-      border-color: #e8cdbb;
-      box-shadow: 0 7px 15px rgb(74 54 46 / 6%);
-      background: #fff;
+      border-color: var(--green);
+      box-shadow: 0 0 20px rgba(131, 242, 166, .08);
+      background: var(--panel-raised);
     }
 
     .action:active:not(:disabled) { transform: translateY(0) scale(.98); }
-    .action:focus-visible, .name-input:focus-visible, .name-save:focus-visible { outline: 3px solid #cfb8ea; outline-offset: 3px; }
+    .action:focus-visible, .name-input:focus-visible, .name-save:focus-visible, .reset:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
     .action:disabled { cursor: not-allowed; opacity: .48; }
 
     .action-icon {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       flex: 0 0 38px;
       display: grid;
       place-items: center;
-      border-radius: 12px;
       font-size: 19px;
+      background: var(--panel-raised);
     }
 
-    .feed .action-icon { background: #fbe7d9; }
-    .play .action-icon { background: #e8e2f6; }
-    .pet-action .action-icon { background: #fae6e9; }
-    .rest .action-icon { background: #e1f0e7; }
     .action-text { display: grid; gap: 3px; }
-    .action-title { font-size: 13px; font-weight: 800; }
-    .action-detail { color: #9a949c; font-size: 10px; white-space: nowrap; }
+    .action-title { font-size: 12px; font-weight: 700; }
+    .action-detail { color: var(--muted); font: 9px var(--mono); white-space: nowrap; }
 
     .bottom-row {
       margin-top: auto;
-      padding-top: 24px;
+      padding-top: 21px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -332,54 +334,51 @@
     .name-input {
       width: 112px;
       padding: 8px 10px;
-      border: 1px solid #ece5de;
-      border-radius: 10px;
-      background: #fffdf9;
+      border: 1px solid var(--line);
+      background: var(--bg);
       color: var(--ink);
-      font-size: 12px;
+      font: 11px var(--mono);
     }
 
     .name-save {
       padding: 8px 10px;
-      border: 0;
-      border-radius: 10px;
-      background: #f4e9e1;
-      color: #856958;
+      border: 1px solid var(--green);
+      background: var(--green);
+      color: var(--bg);
       cursor: pointer;
-      font-size: 11px;
-      font-weight: 800;
+      font: 700 10px var(--mono);
     }
 
     .reset {
       padding: 7px 0;
       border: 0;
       background: none;
-      color: #aaa3ab;
+      color: var(--muted);
       cursor: pointer;
-      font-size: 11px;
+      font: 9px var(--mono);
       text-decoration: underline;
       text-underline-offset: 3px;
     }
 
-    .reset:hover { color: #756d77; }
+    .reset:hover { color: var(--green); }
 
     .footer {
-      padding: 13px 34px;
+      padding: 14px 24px;
       display: flex;
       justify-content: center;
-      border-top: 1px solid #f1eae2;
-      color: #aaa3aa;
-      font-size: 11px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font: 9px var(--mono);
+      letter-spacing: .06em;
       text-align: center;
     }
 
     @media (max-width: 760px) {
       body { padding: 14px; }
-      .app { border-radius: 24px; }
       .main { grid-template-columns: 1fr; }
-      .pet-side { min-height: auto; padding: 34px 24px 24px; }
-      .pet-stage { height: 275px; margin-top: 5px; }
-      .pet { width: min(100%, 285px); }
+      .pet-side { min-height: auto; padding: 34px 24px 24px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .pet-stage { height: 290px; margin-top: 5px; }
+      .pet { width: min(100%, 300px); }
       .speech { top: 30px; right: 0; }
       .care-side { padding: 28px 25px; }
       .bottom-row { margin-top: 24px; }
@@ -387,8 +386,9 @@
 
     @media (max-width: 420px) {
       body { padding: 8px; }
-      .topbar { padding: 15px 18px; }
-      .care-side { padding-right: 18px; padding-left: 18px; }
+      .topbar { padding: 14px 16px; }
+      .day-chip { padding: 8px; font-size: 9px; }
+      .care-side { padding-right: 16px; padding-left: 16px; }
       .pet-stage { height: 245px; }
       .action { gap: 8px; padding: 9px; }
       .action-icon { width: 34px; height: 34px; flex-basis: 34px; }
@@ -404,89 +404,107 @@
 <body>
   <main class="app">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">🐾</span> little paws</div>
-      <div class="day-chip"><span aria-hidden="true">☀️</span><span id="day-label">A little moment together</span></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">🕷</span> WEBBY // PET SIM</div>
+      <div class="day-chip"><span aria-hidden="true">●</span><span id="day-label">SYSTEM ONLINE</span></div>
     </header>
 
     <div class="main">
       <section class="pet-side" aria-label="Your pet">
         <div class="pet-intro">
-          <p class="eyebrow">your little companion</p>
-          <h1>Meet <span class="pet-name" id="pet-name">Mochi</span></h1>
+          <p class="eyebrow">your friendly neighborhood spider</p>
+          <h1>Meet <span class="pet-name" id="pet-name">Webby</span></h1>
         </div>
         <div class="pet-stage">
-          <div class="speech" id="speech" aria-live="polite">I'm so happy you're here!</div>
-          <svg class="pet" id="pet" viewBox="0 0 320 300" role="img" aria-label="A happy orange cartoon cat">
-            <ellipse cx="160" cy="271" rx="91" ry="15" fill="#d9b8a2" opacity=".34"/>
-            <path d="M92 195c-42 9-51 49-28 60 17 8 38-9 49-24" fill="none" stroke="#dc895f" stroke-width="17" stroke-linecap="round"/>
-            <path d="M225 193c42 7 50 42 31 54-13 9-31-1-42-15" fill="none" stroke="#dc895f" stroke-width="17" stroke-linecap="round"/>
-            <path d="M83 117 88 43c1-13 17-17 25-7l42 48M237 117l-5-74c-1-13-17-17-25-7l-43 48" fill="#e99a6d" stroke="#c87952" stroke-width="5" stroke-linejoin="round"/>
-            <path d="m99 87-3-31c0-6 7-8 11-4l22 24M221 87l3-31c0-6-7-8-11-4l-22 24" fill="#f3b2a1"/>
-            <ellipse cx="160" cy="178" rx="91" ry="91" fill="#eda477" stroke="#c87952" stroke-width="5"/>
-            <path d="M135 100c5 12 4 20 1 27M184 99c-5 12-4 20-1 27" fill="none" stroke="#d48257" stroke-width="7" stroke-linecap="round"/>
-            <ellipse cx="127" cy="165" rx="8" ry="11" fill="#433b3b"/>
-            <ellipse cx="193" cy="165" rx="8" ry="11" fill="#433b3b"/>
-            <circle cx="130" cy="161" r="2.5" fill="#fff"/>
-            <circle cx="196" cy="161" r="2.5" fill="#fff"/>
-            <ellipse cx="110" cy="184" rx="13" ry="7" fill="#e9877c" opacity=".62"/>
-            <ellipse cx="210" cy="184" rx="13" ry="7" fill="#e9877c" opacity=".62"/>
-            <path d="M154 180q6-7 12 0-6 8-12 0Z" fill="#bb6d70"/>
-            <path d="M160 186c-1 10-12 12-17 6M160 186c1 10 12 12 17 6" fill="none" stroke="#694c4a" stroke-width="3.5" stroke-linecap="round"/>
-            <path d="M112 180 72 174M114 190l-40 7M208 180l40-6M206 190l40 7" fill="none" stroke="#c87952" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M128 242c-2 17 11 22 22 14M191 242c2 17-11 22-22 14" fill="none" stroke="#d8875d" stroke-width="5" stroke-linecap="round"/>
-            <path d="M141 249q19 10 38 0" fill="none" stroke="#fff1df" stroke-width="5" stroke-linecap="round"/>
-            <path d="M271 91l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z" fill="#f1c96e"/>
-            <path d="M49 126l3 6 7 1-5 4 2 7-7-4-6 4 2-7-6-4 7-1z" fill="#b9a5dc"/>
+          <div class="speech" id="speech" aria-live="polite">Ready to spin into a new day?</div>
+          <svg class="pet" id="pet" viewBox="0 0 320 300" role="img" aria-label="Webby, a friendly dark spider with eight legs and bright green eyes">
+            <g fill="none" stroke="#83f2a6" stroke-linecap="round" opacity=".2">
+              <circle cx="160" cy="157" r="119"/>
+              <circle cx="160" cy="157" r="91"/>
+              <path d="M160 38v238M41 157h238M76 73l168 168M244 73 76 241"/>
+            </g>
+            <ellipse cx="160" cy="268" rx="80" ry="10" fill="#83f2a6" opacity=".08"/>
+            <g fill="none" stroke="#83f2a6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M126 119 95 92 56 93 35 68"/>
+              <path d="M119 137 81 126 48 143 22 130"/>
+              <path d="M119 159 80 165 51 193 25 190"/>
+              <path d="M128 180 99 204 91 239 70 259"/>
+              <path d="M194 119 225 92 264 93 285 68"/>
+              <path d="M201 137 239 126 272 143 298 130"/>
+              <path d="M201 159 240 165 269 193 295 190"/>
+              <path d="M192 180 221 204 229 239 250 259"/>
+            </g>
+            <g fill="none" stroke="#ff9d67" stroke-width="3" stroke-linecap="round" opacity=".9">
+              <path d="M35 68 23 54M285 68l12-14M22 130 10 121M298 130l12-9"/>
+            </g>
+            <ellipse cx="160" cy="194" rx="43" ry="52" fill="#173127" stroke="#83f2a6" stroke-width="4"/>
+            <path d="M137 177c10 9 36 9 46 0M137 202c11 9 35 9 46 0" fill="none" stroke="#ff9d67" stroke-width="3" opacity=".85"/>
+            <circle cx="160" cy="195" r="8" fill="#ff9d67" opacity=".9"/>
+            <ellipse cx="160" cy="132" rx="40" ry="35" fill="#10231b" stroke="#83f2a6" stroke-width="4"/>
+            <g fill="#83f2a6">
+              <circle cx="140" cy="119" r="5"/>
+              <circle cx="153" cy="112" r="6"/>
+              <circle cx="167" cy="112" r="6"/>
+              <circle cx="180" cy="119" r="5"/>
+              <circle cx="146" cy="133" r="8"/>
+              <circle cx="174" cy="133" r="8"/>
+            </g>
+            <g fill="#e4f7eb">
+              <circle cx="148" cy="130" r="2.5"/>
+              <circle cx="176" cy="130" r="2.5"/>
+            </g>
+            <path d="M128 107 116 96M192 107l12-11" fill="none" stroke="#ff9d67" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="160" cy="78" r="4" fill="#ff9d67"/>
+            <text x="160" y="286" fill="#83f2a6" font-family="monospace" font-size="9" text-anchor="middle" letter-spacing="2">WEBBY ONLINE</text>
           </svg>
         </div>
-        <p class="pet-caption" id="pet-caption"><strong>Mochi</strong> is feeling cozy today.</p>
+        <p class="pet-caption" id="pet-caption"><strong>Webby</strong> is feeling cozy today.</p>
       </section>
 
       <section class="care-side" aria-labelledby="care-title">
-        <h2 class="section-heading" id="care-title">How's Mochi doing?</h2>
-        <p class="section-subtitle">A little care goes a long way. Check in and see what your friend needs.</p>
+        <h2 class="section-heading" id="care-title">How's Webby doing?</h2>
+        <p class="section-subtitle">Check Webby's status and lend a hand. Your friendly neighborhood spider is counting on you.</p>
 
-        <div class="stats" aria-label="Pet wellbeing">
+        <div class="stats" aria-label="Webby's wellbeing">
           <div class="stat">
-            <div class="stat-top"><span class="stat-label"><span class="stat-emoji" aria-hidden="true">🍓</span> Tummy</span><span class="stat-value" id="food-value">78%</span></div>
-            <div class="meter" role="progressbar" aria-label="Tummy fullness" aria-valuemin="0" aria-valuemax="100"><div class="meter-fill food" id="food-meter"></div></div>
+            <div class="stat-top"><span class="stat-label"><span class="stat-emoji" aria-hidden="true">🪰</span> Bug supply</span><span class="stat-value" id="food-value">78%</span></div>
+            <div class="meter" role="progressbar" aria-label="Bug supply" aria-valuemin="0" aria-valuemax="100"><div class="meter-fill food" id="food-meter"></div></div>
           </div>
           <div class="stat">
             <div class="stat-top"><span class="stat-label"><span class="stat-emoji" aria-hidden="true">⚡</span> Energy</span><span class="stat-value" id="energy-value">72%</span></div>
             <div class="meter" role="progressbar" aria-label="Energy" aria-valuemin="0" aria-valuemax="100"><div class="meter-fill energy" id="energy-meter"></div></div>
           </div>
           <div class="stat">
-            <div class="stat-top"><span class="stat-label"><span class="stat-emoji" aria-hidden="true">💜</span> Happiness</span><span class="stat-value" id="happy-value">84%</span></div>
+            <div class="stat-top"><span class="stat-label"><span class="stat-emoji" aria-hidden="true">✦</span> Web vibes</span><span class="stat-value" id="happy-value">84%</span></div>
             <div class="meter" role="progressbar" aria-label="Happiness" aria-valuemin="0" aria-valuemax="100"><div class="meter-fill happy" id="happy-meter"></div></div>
           </div>
         </div>
 
-        <div class="care-heading"><h3 class="section-heading">Spend some time together</h3><span>your choices matter</span></div>
+        <div class="care-heading"><h3 class="section-heading">Choose an action</h3><span>INPUT REQUIRED</span></div>
         <div class="actions">
-          <button class="action feed" id="feed-button" type="button"><span class="action-icon" aria-hidden="true">🍓</span><span class="action-text"><span class="action-title">Give a snack</span><span class="action-detail">Fill that little tummy</span></span></button>
-          <button class="action play" id="play-button" type="button"><span class="action-icon" aria-hidden="true">🧶</span><span class="action-text"><span class="action-title">Play together</span><span class="action-detail">A little fun & exercise</span></span></button>
-          <button class="action pet-action" id="pet-button" type="button"><span class="action-icon" aria-hidden="true">🤍</span><span class="action-text"><span class="action-title">Give a cuddle</span><span class="action-detail">Show your love</span></span></button>
-          <button class="action rest" id="rest-button" type="button"><span class="action-icon" aria-hidden="true">🌙</span><span class="action-text"><span class="action-title">Take a nap</span><span class="action-detail">Rest up, little one</span></span></button>
+          <button class="action feed" id="feed-button" type="button"><span class="action-icon" aria-hidden="true">🪰</span><span class="action-text"><span class="action-title">Feed Webby</span><span class="action-detail">Deliver a tasty bug</span></span></button>
+          <button class="action play" id="play-button" type="button"><span class="action-icon" aria-hidden="true">🕸️</span><span class="action-text"><span class="action-title">Spin a web</span><span class="action-detail">A little fun & exercise</span></span></button>
+          <button class="action pet-action" id="pet-button" type="button"><span class="action-icon" aria-hidden="true">🫶</span><span class="action-text"><span class="action-title">Give a high-five</span><span class="action-detail">Show Webby some love</span></span></button>
+          <button class="action rest" id="rest-button" type="button"><span class="action-icon" aria-hidden="true">🌙</span><span class="action-text"><span class="action-title">Take a nap</span><span class="action-detail">Recharge those legs</span></span></button>
         </div>
 
         <div class="bottom-row">
           <form class="rename" id="rename-form">
-            <label for="name-input" class="eyebrow" style="margin:0; letter-spacing:.05em">Name</label>
-            <input class="name-input" id="name-input" type="text" maxlength="16" value="Mochi" aria-label="Pet name">
-            <button class="name-save" type="submit">Save</button>
+            <label for="name-input" class="eyebrow" style="margin:0; letter-spacing:.05em">NAME</label>
+            <input class="name-input" id="name-input" type="text" maxlength="16" value="Webby" aria-label="Pet name">
+            <button class="name-save" type="submit">SAVE</button>
           </form>
-          <button class="reset" id="reset-button" type="button">Start fresh</button>
+          <button class="reset" id="reset-button" type="button">RESET PET</button>
         </div>
       </section>
     </div>
 
-    <footer class="footer">Your little world is saved on this device. Come back anytime 🐾</footer>
+    <footer class="footer">WEBBY // LOCAL SAVE ACTIVE // COME BACK SOON, HUMAN</footer>
   </main>
 
   <script>
     (() => {
-      const STORAGE_KEY = "little-paws-pet-v1";
-      const defaults = { name: "Mochi", food: 78, energy: 72, happy: 84, lastUpdate: Date.now() };
+      const STORAGE_KEY = "webby-spider-pet-v1";
+      const defaults = { name: "Webby", food: 78, energy: 72, happy: 84, lastUpdate: Date.now() };
       const $ = (id) => document.getElementById(id);
       const pet = $("pet");
       const speech = $("speech");
@@ -533,12 +551,12 @@
 
       function mood() {
         const average = (state.food + state.energy + state.happy) / 3;
-        if (state.food < 20) return { text: "could really use a snack.", speech: "My tummy's rumbling..." };
-        if (state.energy < 20) return { text: "is ready for a little nap.", speech: "A tiny nap, please?" };
-        if (state.happy < 25) return { text: "could use some love.", speech: "Will you stay with me?" };
-        if (average > 75) return { text: "is feeling cozy today.", speech: "I'm so happy you're here!" };
-        if (average > 45) return { text: "is doing just fine.", speech: "It's nice hanging out!" };
-        return { text: "needs a little extra care.", speech: "Let's make today better?" };
+        if (state.food < 20) return { text: "could really use a bug.", speech: "Bug delivery, please!" };
+        if (state.energy < 20) return { text: "is ready to recharge.", speech: "Powering down for a nap..." };
+        if (state.happy < 25) return { text: "could use some company.", speech: "Stick around a little?" };
+        if (average > 75) return { text: "is feeling cozy today.", speech: "Ready to spin into a new day?" };
+        if (average > 45) return { text: "is doing just fine.", speech: "All eight legs are happy!" };
+        return { text: "needs a little extra care.", speech: "Let's get this web back online!" };
       }
 
       function render() {
@@ -590,21 +608,21 @@
 
       $("feed-button").addEventListener("click", () => {
         if (state.food >= 95) return say("I'm all full up, thank you!", "");
-        act({ food: 24, happy: 5 }, "Yum! My favorite little snack 🍓", "");
+        act({ food: 24, happy: 5 }, "Bug acquired. Delicious! 🪰", "");
       });
 
       $("play-button").addEventListener("click", () => {
-        if (state.energy < 10) return say("I'm too sleepy to play right now.", "");
-        act({ energy: -16, food: -7, happy: 19 }, "That was so much fun! 🧶", "is-playing");
+        if (state.energy < 10) return say("My legs need a recharge first.", "");
+        act({ energy: -16, food: -7, happy: 19 }, "Web spinning: maximum fun! 🕸️", "is-playing");
       });
 
       $("pet-button").addEventListener("click", () => {
-        act({ happy: 12 }, "Purr... I love your cuddles 🤍", "is-petting");
+        act({ happy: 12 }, "Eight-legged high-five! 🕷️", "is-petting");
       });
 
       $("rest-button").addEventListener("click", () => {
         if (state.energy >= 95) return say("I'm wide awake already!", "");
-        act({ energy: 27, food: -5, happy: 3 }, "Sweet dreams, little one 🌙", "is-sleeping");
+        act({ energy: 27, food: -5, happy: 3 }, "Nap mode activated. 🌙", "is-sleeping");
         setTimeout(() => pet.classList.remove("is-sleeping"), 4500);
       });
 
@@ -613,20 +631,20 @@
         const name = $("name-input").value.trim();
         if (!name) {
           $("name-input").value = state.name;
-          return say("My name needs at least one letter!", "");
+          return say("Name field is empty. Try again!", "");
         }
         state.name = name.slice(0, 16);
         saveState();
         render();
-        say(`Hi, I'm ${state.name}! I love my name 💛`, "");
+        say(`Hey, I'm ${state.name}. Nice to meet you! 🕷️`, "");
       });
 
       $("reset-button").addEventListener("click", () => {
-        if (!window.confirm("Start fresh with a happy, well-rested pet? Your current pet's progress will be cleared.")) return;
+        if (!window.confirm("Reset Webby's care stats? Current progress will be cleared.")) return;
         state = { ...defaults, lastUpdate: Date.now() };
         saveState();
         render();
-        say("A fresh new day together! ✨", "");
+        say("System reset complete. Welcome back! ✨", "");
       });
 
       applyTimeAway();
@@ -643,7 +661,7 @@
         saveState();
       }, 60000);
 
-      $("day-label").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(new Date()) + " together";
+      $("day-label").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(new Date()).toUpperCase() + " // SYSTEM ONLINE";
     })();
   </script>
 </body>
